@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEN Z CHAOS RUN</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap');
+
+/* RESET */
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    min-height:100vh;
+    font-family:'Kanit',sans-serif;
+    overflow-x:hidden;
+    background:
+    radial-gradient(circle at 10% 10%, #ff00a8 0, transparent 30%),
+    radial-gradient(circle at 90% 20%, #00f5ff 0, transparent 30%),
+    radial-gradient(circle at 50% 100%, #fff000 0, transparent 35%),
+    #7600ff;
+    color:#111;
+}
+
+/* MOVING BACKGROUND */
+body::before{
+    content:"";
+    position:fixed;
+    inset:-100px;
+    z-index:-1;
+    pointer-events:none;
+    background:repeating-linear-gradient(45deg, transparent 0 20px, rgba(255,255,255,.08) 20px 22px);
+    animation: moveBG 8s linear infinite;
+}
+
+@keyframes moveBG{
+    from{ transform:translate(0,0); }
+    to{ transform:translate(120px,120px); }
+}
+
+/* APP */
+#app{
+    width:min(900px,94%);
+    margin:auto;
+    padding:20px 0 60px;
+}
+
+/* SCREEN */
+.screen{ display:none; }
+.screen.active{ display:block; }
+
+/* START */
+#startScreen{
+    min-height:100vh;
+    align-items:center;
+    justify-content:center;
+}
+#startScreen.active{ display:flex; }
+
+.start-card{
+    width:100%;
+    padding:35px 25px;
+    background:white;
+    border:6px solid #111;
+    border-radius:35px;
+    text-align:center;
+    box-shadow: 12px 12px #111, -10px -10px #00f5ff;
+    transform:rotate(-1deg);
+    position:relative;
+}
+
+.sticker{
+    position:absolute;
+    font-size:55px;
+    animation: float 1.2s infinite alternate;
+}
+.sticker:nth-child(1){ top:-35px; left:-25px; }
+.sticker:nth-child(2){ top:-30px; right:-25px; }
+.sticker:nth-child(3){ bottom:-35px; left:-20px; }
+.sticker:nth-child(4){ bottom:-30px; right:-20px; }
+
+@keyframes float{
+    from{ transform:rotate(-10deg) translateY(0); }
+    to{ transform:rotate(10deg) translateY(-10px); }
+}
+
+.logo{
+    font-family: 'Press Start 2P';
+    font-size: clamp(28px,8vw,60px);
+    line-height:1.5;
+    color:#ff008c;
+    text-shadow: 4px 4px #111, 8px 8px #00eaff;
+}
+
+.start-sub{
+    font-size:23px;
+    font-weight:900;
+    margin:20px 0;
+}
+
+.rules{
+    background:#111;
+    color:white;
+    border-radius:20px;
+    padding:20px;
+    font-size:18px;
+    line-height:1.8;
+    font-weight:800;
+}
+
+.start-button{
+    margin-top:25px;
+    padding:18px 25px;
+    background:#ff008c;
+    color:white;
+    border:5px solid #111;
+    border-radius:18px;
+    font-family: 'Press Start 2P';
+    font-size:14px;
+    cursor:pointer;
+    box-shadow:7px 7px #111;
+}
+.start-button:active{
+    transform: translate(7px,7px);
+    box-shadow:none;
+}
+
+/* HUD */
+.hud{
+    display:grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.hud-box{
+    padding:10px;
+    background:#111;
+    color:white;
+    border:4px solid white;
+    border-radius:15px;
+    text-align:center;
+    font-weight:900;
+}
+
+.hud-center{ background:#ff008c; }
+
+/* WARNING */
+#warning{
+    display:none;
+    background:#ff003c;
+    color:white;
+    border:4px solid #111;
+    border-radius:15px;
+    padding:8px;
+    margin-bottom:10px;
+    text-align:center;
+    font-weight:900;
+    font-size:18px;
+    animation: warning 0.4s infinite alternate;
+}
+
+@keyframes warning{
+    from{ transform:scale(1); }
+    to{ transform:scale(1.04); }
+}
+
+/* TIMER */
+.timer{
+    position:relative;
+    margin-bottom:18px;
+}
+
+.timer-bg{
+    height:34px;
+    background:#111;
+    border:4px solid white;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+#timerBar{
+    width:100%;
+    height:100%;
+    background: linear-gradient(90deg, #00ff88, #fff000, #ff7b00, #ff003c);
+    transition: width .1s linear;
+}
+
+#timerText{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    font-weight:900;
+    text-shadow: 2px 2px #111;
+}
+
+/* GAME CARD */
+.game-card{
+    background:white;
+    border:6px solid #111;
+    border-radius:30px;
+    padding:22px;
+    box-shadow:10px 10px #111;
+    animation: cardIn .35s ease;
+}
+
+@keyframes cardIn{
+    from{ opacity:0; transform: translateX(60px) rotate(2deg); }
+    to{ opacity:1; transform: translateX(0) rotate(0); }
+}
+
+.category{
+    display:inline-block;
+    padding:8px 13px;
+    margin-bottom:12px;
+    background:#111;
+    color:white;
+    border-radius:12px;
+    font-weight:900;
+}
+
+.question-image{
+    height:180px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:100px;
+    background: linear-gradient(135deg, #ffb7e9, #9dfaff);
+    border:5px solid #111;
+    border-radius:22px;
+    margin-bottom:18px;
+    position:relative;
+    overflow:hidden;
+}
+
+.question{
+    font-size: clamp(25px,6vw,42px);
+    line-height:1.3;
+}
+
+.sub{
+    color:#777;
+    margin:5px 0 18px;
+    font-size:17px;
+}
+
+.options{
+    display:grid;
+    gap:12px;
+}
+
+.option{
+    width:100%;
+    padding:15px;
+    background:white;
+    border:4px solid #111;
+    border-radius:17px;
+    box-shadow:5px 5px #111;
+    font-family:'Kanit';
+    font-size:18px;
+    font-weight:800;
+    text-align:left;
+    cursor:pointer;
+    transition:.12s;
+}
+
+.option:hover{
+    background:#eaffff;
+    transform: translate(-2px,-2px);
+}
+
+.option:active{
+    transform: translate(4px,4px);
+    box-shadow:1px 1px #111;
+}
+
+.option.disabled{ pointer-events:none; }
+
+/* REACTION */
+#reaction{
+    position:fixed;
+    left:50%;
+    top:50%;
+    z-index:1000;
+    transform: translate(-50%,-50%) scale(.2);
+    opacity:0;
+    pointer-events:none;
+    color:white;
+    text-align:center;
+    font-family: 'Press Start 2P';
+    font-size: clamp(18px,6vw,48px);
+    white-space:nowrap;
+    text-shadow: 5px 5px #111, 9px 9px #ff008c;
+}
+
+#reaction.show{ animation: reaction .6s forwards; }
+
+@keyframes reaction{
+    0%{ opacity:0; transform: translate(-50%,-50%) scale(.2) rotate(-10deg); }
+    25%{ opacity:1; transform: translate(-50%,-50%) scale(1.2) rotate(5deg); }
+    70%{ opacity:1; transform: translate(-50%,-50%) scale(1); }
+    100%{ opacity:0; transform: translate(-50%,-50%) scale(1.3); }
+}
+
+/* SHAKE */
+body.shake{ animation: shake .1s infinite; }
+
+@keyframes shake{
+    0%{ transform:translateX(0); }
+    25%{ transform:translateX(-4px); }
+    50%{ transform:translateX(4px); }
+    75%{ transform:translateX(-3px); }
+    100%{ transform:translateX(0); }
+}
+
+/* RESULT */
+.result-card{
+    margin-top:30px;
+    padding:35px 25px;
+    background:white;
+    border:6px solid #111;
+    border-radius:35px;
+    text-align:center;
+    box-shadow: 12px 12px #111, -10px -10px #00eaff;
+}
+
+.result-title{
+    font-family: 'Press Start 2P';
+    color:#ff008c;
+    font-size: clamp(20px,5vw,40px);
+    line-height:1.6;
+}
+
+.percent{
+    font-family: 'Press Start 2P';
+    font-size: clamp(60px,18vw,120px);
+    color:#00eaff;
+    text-shadow: 5px 5px #111, 10px 10px #ff008c;
+    margin:15px 0;
+}
+
+.result-rank{
+    font-size: clamp(25px,6vw,40px);
+    font-weight:900;
+}
+
+.result-description{
+    font-size:19px;
+    margin:10px 0 20px;
+}
+
+.quote{
+    background:#111;
+    color:white;
+    padding:20px;
+    border-radius:18px;
+    font-size:20px;
+    font-weight:900;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+
+.stat{
+    border:4px solid #111;
+    border-radius:15px;
+    padding:12px;
+}
+
+.stat b{
+    display:block;
+    font-size:27px;
+}
+
+.restart{
+    margin-top:25px;
+    padding:15px 25px;
+    background:#baff00;
+    border:5px solid #111;
+    border-radius:18px;
+    box-shadow:6px 6px #111;
+    font-size:20px;
+    font-family:'Kanit';
+    font-weight:900;
+    cursor:pointer;
+}
+
+@media(max-width:600px){
+    .hud{ grid-template-columns: 1fr 1fr; }
+    .hud-box:last-child{ grid-column: 1 / -1; }
+    .question-image{ height:145px; font-size:75px; }
+    .stats{ grid-template-columns:1fr; }
+    .sticker{ font-size:40px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="reaction"></div>
+
+<div id="app">
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="screen active">
+        <div class="start-card">
+            <div class="sticker">🔥</div>
+            <div class="sticker">⚡</div>
+            <div class="sticker">💅</div>
+            <div class="sticker">💀</div>
+
+            <div class="logo">GEN Z<br>CHAOS RUN</div>
+            <div class="start-sub">12 ข้อ • 60 วิ • ห้ามคิดนาน</div>
+
+            <div class="rules">
+                อ่าน → กด → ไปต่อ<br>
+                ตัวเลือกสลับทุกครั้ง<br>
+                มี Slang + TikTok + ชีวิตวัยรุ่น<br>
+                แฟชั่น + อาหาร + รูป + สยาม<br>
+                10 วิสุดท้าย ระบบจะเริ่มคลั่ง
+            </div>
+
+            <button class="start-button" onclick="startGame()">START</button>
+        </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="screen">
+        <div class="hud">
+            <div class="hud-box">COMBO <span id="combo">0</span></div>
+            <div class="hud-box hud-center">Q <span id="questionNumber">1</span> / 12</div>
+            <div class="hud-box">SCORE <span id="score">0</span></div>
+        </div>
+
+        <div id="warning">เฮ้ยยยย เหลือเวลาไม่ถึง 10 วิแล้วโว้ย</div>
+
+        <div class="timer">
+            <div class="timer-bg">
+                <div id="timerBar"></div>
+            </div>
+            <div id="timerText">60.0</div>
+        </div>
+
+        <div class="game-card">
+            <div id="category" class="category"></div>
+            <div id="questionImage" class="question-image"></div>
+            <h1 id="question" class="question"></h1>
+            <p id="sub" class="sub"></p>
+            <div id="options" class="options"></div>
+        </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="screen">
+        <div class="result-card">
+            <div class="result-title">YOUR<br>GEN Z DNA</div>
+            <div id="percent" class="percent">0%</div>
+            <div id="resultRank" class="result-rank"></div>
+            <div id="resultDescription" class="result-description"></div>
+            <div id="quote" class="quote"></div>
+
+            <div class="stats">
+                <div class="stat">SCORE <b id="finalScore">0</b></div>
+                <div class="stat">COMBO <b id="finalCombo">0</b></div>
+                <div class="stat">TIME <b id="finalTime">0</b></div>
+            </div>
+
+            <button class="restart" onclick="restartGame()">เล่นอีกที</button>
+        </div>
+    </section>
+
+</div>
+
+<script>
+const questions = [
+    {
+        category:"SLANG CHECK",
+        image:"🤪",
+        question:"เพื่อนพูดว่า “แกอย่า Delulu ไปกว่านี้เลย” หมายถึงอะไร?",
+        sub:"Reality check กำลังมา...",
+        options:[
+            ["แกกำลังมโน / เพ้อเกินความจริง",10],
+            ["แกกินเยอะเกินไป",2],
+            ["แกแต่งตัวดีเกินไป",5],
+            ["แกพูดเร็วเกินไป",3]
+        ]
+    },
+    {
+        category:"FOOD PERSONALITY",
+        image:"🍕",
+        question:"เพื่อนถาม “กินอะไร?” แล้วคุณตอบ “อะไรก็ได้” แต่พอเพื่อนเลือก...",
+        sub:"อะไรก็ได้ = อะไรที่ฉันอยากกิน",
+        options:[
+            ["ไม่เอาอะ ร้านนี้เคยกินแล้ว",10],
+            ["โอเคตามนั้น",6],
+            ["งั้นแกเลือกเลย",7],
+            ["ฉันกินได้หมดจริง ๆ",4]
+        ]
+    },
+    {
+        category:"PHOTO DUMP",
+        image:"📸",
+        question:"เพื่อนบอก “ถ่ายรูปให้หน่อย เอาธรรมชาติ ๆ” คุณจะ...",
+        sub:"ธรรมชาติที่ถ่ายไป 74 รูป",
+        options:[
+            ["ถ่ายจนกว่าจะได้รูปที่เหมือนไม่ได้ตั้งใจ",10],
+            ["กดชัตเตอร์ครั้งเดียว",4],
+            ["เปิด Portrait แล้วรัว",9],
+            ["ส่งมือถือคืนแล้วบอกสวยแล้ว",5]
+        ]
+    },
+    {
+        category:"FIT CHECK",
+        image:"✨",
+        question:"ออกจากบ้านวันนี้ต้องมีอะไรสักอย่างที่ทำให้รู้ว่า “ชีเสิร์ฟ”",
+        sub:"Mother is mothering",
+        options:[
+            ["กระเป๋าที่เด่นกว่าชีวิต",10],
+            ["แว่นกันแดด",9],
+            ["รองเท้าคู่โปรด",9],
+            ["ความมั่นใจ ที่เหลือไม่สน",10]
+        ]
+    },
+    {
+        category:"TIKTOK MODE",
+        image:"📱",
+        question:"ตั้งใจเปิด TikTok ดูแค่คลิปเดียว แล้วผ่านไป 2 ชั่วโมง คุณพูดว่า...",
+        sub:"POV: ตอนนี้ตีหนึ่งแล้ว",
+        options:[
+            ["อีกคลิปเดียวจริง ๆ",10],
+            ["เอ้า! ดึกแล้วเหรอ",10],
+            ["ฉันควรนอน",9],
+            ["ก็ดูต่อไปสิ",10]
+        ]
+    },
+    {
+        category:"SIAM VIBE",
+        image:"🛍️",
+        question:"เพื่อนชวนไปสยามแบบ “ไปเดินเล่นเฉย ๆ” แล้วสุดท้าย...",
+        sub:"คำว่าเดินเล่นเชื่อได้แค่ไหน?",
+        options:[
+            ["เดิน 3 ชั่วโมง + คาเฟ่ 2 ร้าน",10],
+            ["กลับบ้านพร้อมถุงช้อปปิ้ง",10],
+            ["ถ่ายรูปทุกมุมที่แสงดี",9],
+            ["เดินเล่นจริง ๆ แล้วกลับ",4]
+        ]
+    },
+    {
+        category:"CHAT ENERGY",
+        image:"💬",
+        question:"เพื่อนส่ง “แกว่างมั้ย” มาเวลา 23:47 คุณคิดว่า...",
+        sub:"ประโยคนี้ไม่มีวันเป็นเรื่องปกติ",
+        options:[
+            ["มีเรื่องแน่นอน",10],
+            ["กำลังจะชวนไปไหน",9],
+            ["กำลังจะขอให้ช่วยงาน",8],
+            ["ว่างก็ว่าง",4]
+        ]
+    },
+    {
+        category:"MUSIC DNA",
+        image:"🎧",
+        question:"เพลงเก่าที่คุณเคยบอกว่าไม่ฟังแล้ว โผล่มาใน TikTok แล้วคุณ...",
+        sub:"ความทรงจำกำลังกลับมา",
+        options:[
+            ["กลับไปฟังทั้งเพลงทันที",10],
+            ["Shazam ก่อน",8],
+            ["ส่งให้เพื่อน",9],
+            ["เลื่อนผ่าน",3]
+        ]
+    },
+    {
+        category:"SLANG BOSS",
+        image:"🧢",
+        question:"คำว่า “NO CAP” ในภาษา Gen Z หมายถึงอะไร?",
+        sub:"ไม่ต้องหาหมวกค่ะ",
+        options:[
+            ["พูดจริง ไม่โกหก",10],
+            ["ไม่มีหมวก",2],
+            ["กำลังจะออกไปเที่ยว",4],
+            ["โกหกอยู่",1]
+        ]
+    },
+    {
+        category:"STUDENT LIFE",
+        image:"📚",
+        question:"อาจารย์พูดว่า “งานนี้ไม่ยากนะ ทำแป๊บเดียวเสร็จ” คุณคิดว่า...",
+        sub:"RED FLAG",
+        options:[
+            ["งาน 17 หน้า + Presentation แน่นอน",10],
+            ["น่าจะง่ายจริง",3],
+            ["ขอดูโจทย์ก่อน",7],
+            ["ส่งให้เพื่อนดูก่อน",9]
+        ]
+    },
+    {
+        category:"SHOPPING BRAIN",
+        image:"💳",
+        question:"ของราคา 1,000 บาท ลดเหลือ 700 บาท คุณคิดว่า...",
+        sub:"Girl Math has entered the chat",
+        options:[
+            ["ประหยัดไป 300 = เหมือนได้กำไร",10],
+            ["ยังแพงอยู่",6],
+            ["ซื้อเลย เพราะลดราคา",9],
+            ["ไม่ซื้อถ้าไม่จำเป็น",3]
+        ]
+    },
+    {
+        category:"FINAL BOSS",
+        image:"👑",
+        question:"ถ้ามีคนพูดว่า “That outfit is GIVING” หมายถึงอะไร?",
+        sub:"ตอบผิด = Touch Grass 3 วัน",
+        options:[
+            ["ลุคนี้ให้อารมณ์ / ปัง / ฟีลดีมาก",10],
+            ["ชุดนี้กำลังแจกฟรี",1],
+            ["ชุดนี้กำลังจะหายไป",2],
+            ["ชุดนี้ใส่ไม่ได้",1]
+        ]
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let combo = 0;
+let bestCombo = 0;
+let answered = false;
+let totalTime = 60;
+let timeLeft = 60;
+let timer = null;
+let lastWarning = 999;
+let audioContext = null;
+
+function shuffle(array){
+    for(let i = array.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function initAudio(){
+    if(!audioContext){
+        audioContext = new(window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function beep(frequency = 700, duration = .1){
+    if(!audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "square";
+    oscillator.frequency.value = frequency;
+    gain.gain.value = .06;
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+function startGame(){
+    initAudio();
+    beep(500, .1);
+    setTimeout(() => beep(750, .1), 100);
+    setTimeout(() => beep(1000, .2), 200);
+
+    currentQuestion = 0;
+    score = 0;
+    combo = 0;
+    bestCombo = 0;
+    timeLeft = totalTime;
+    lastWarning = 999;
+
+    document.getElementById("startScreen").classList.remove("active");
+    document.getElementById("resultScreen").classList.remove("active");
+    document.getElementById("gameScreen").classList.add("active");
+    document.getElementById("warning").style.display = "none";
+    document.body.classList.remove("shake");
+
+    loadQuestion();
+    clearInterval(timer);
+    timer = setInterval(timerTick, 100);
+}
+
+function loadQuestion(){
+    answered = false;
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent = currentQuestion + 1;
+    document.getElementById("category").textContent = q.category;
+    document.getElementById("questionImage").textContent = q.image;
+    document.getElementById("question").textContent = q.question;
+    document.getElementById("sub").textContent = q.sub;
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    const shuffled = shuffle([...q.options]);
+
+    shuffled.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        /* FIXED TEMPLATE LITERAL STRING BELOW */
+        button.textContent = `${index + 1}. ${item[0]}`;
+        button.onclick = () => answer(button, item[1]);
+        options.appendChild(button);
+    });
+}
+
+function answer(button, points){
+    if(answered) return;
+    answered = true;
+
+    document.querySelectorAll(".option").forEach(btn => btn.classList.add("disabled"));
+
+    combo++;
+    bestCombo = Math.max(bestCombo, combo);
+
+    let bonus = 0;
+    if(combo >= 3){
+        bonus = combo * 2;
+    }
+
+    const earned = points + bonus;
+    score += earned;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("combo").textContent = combo;
+
+    beep(500 + combo * 70, .08);
+
+    const reactions = [
+        "SLAY 💅", "ATEEEE 🔥", "OKAYYY ✨", "ICONIC 👑", "BROOO 💀",
+        "MAIN CHARACTER ✨", "PERIODT 💅", "WE MOVE 🔥", "NO CAP 🧢", "THAT'S CRAZY 🤯"
+    ];
+
+    const reaction = reactions[Math.floor(Math.random() * reactions.length)];
+    showReaction(`${reaction}<br><small>+${earned}</small>`);
+
+    setTimeout(() => {
+        currentQuestion++;
+        if(currentQuestion >= questions.length){
+            finish();
+        } else {
+            loadQuestion();
+        }
+    }, 450);
+}
+
+function timerTick(){
+    timeLeft -= .1;
+
+    if(timeLeft <= 0){
+        timeLeft = 0;
+        finish(true);
+        return;
+    }
+
+    const percentage = (timeLeft / totalTime) * 100;
+    document.getElementById("timerBar").style.width = percentage + "%";
+    document.getElementById("timerText").textContent = timeLeft.toFixed(1);
+
+    if(timeLeft <= 10){
+        document.getElementById("warning").style.display = "block";
+        document.body.classList.add("shake");
+        const second = Math.ceil(timeLeft);
+        if(second !== lastWarning){
+            lastWarning = second;
+            beep(1100, .1);
+        }
+    }
+}
+
+function showReaction(text){
+    const reaction = document.getElementById("reaction");
+    reaction.innerHTML = text;
+    reaction.classList.remove("show");
+    void reaction.offsetWidth;
+    reaction.classList.add("show");
+}
+
+function finish(timeout = false){
+    clearInterval(timer);
+    document.body.classList.remove("shake");
+
+    if(timeout){
+        beep(150, .5);
+        showReaction("TIME'S UP 💀");
+    }
+
+    setTimeout(() => {
+        document.getElementById("gameScreen").classList.remove("active");
+        document.getElementById("resultScreen").classList.add("active");
+        showResult();
+    }, timeout ? 700 : 300);
+}
+
+function showResult(){
+    let percent = Math.round((score / 120) * 100);
+    percent = Math.min(percent, 100);
+
+    let rank, description, quote;
+
+    if(percent >= 90){
+        rank = "🔥 GEN Z FINAL BOSS";
+        description = "คุณไม่ได้เล่น TikTok ค่ะ TikTok เล่นกับคุณ";
+        quote = "“ชีวิตสั้น แต่ For You Page ไม่มีวันจบ” 💅";
+    } else if(percent >= 75){
+        rank = "✨ CERTIFIED GEN Z";
+        description = "รู้ศัพท์ รู้มีม รู้เทรนด์ ก่อนเพื่อนอีก";
+        quote = "“ไม่ได้ติดมือถือ แค่โลกจริงมันโหลดช้า” 😎";
+    } else if(percent >= 55){
+        rank = "⚡ GEN Z ENERGY";
+        description = "มีความตัวแม่อยู่ แต่ยังมีสติหลงเหลือ";
+        quote = "“ไม่ได้ Delulu แค่มีความหวังกับจักรวาล” 🌌";
+    } else if(percent >= 35){
+        rank = "🗿 GEN Z LITE";
+        description = "พอรู้เรื่อง แต่ศัพท์บางคำยังต้องถามเพื่อน";
+        quote = "“POV: ฉันกำลังพยายามเข้าใจเด็กยุคนี้” 🧐";
+    } else {
+        rank = "💀 NPC MODE";
+        description = "Touch Grass แล้วกลับมาใหม่";
+        quote = "“Rizz คืออะไรครับ?” 🤷‍♂️";
+    }
+
+    document.getElementById("percent").textContent = percent + "%";
+    document.getElementById("resultRank").textContent = rank;
+    document.getElementById("resultDescription").textContent = description;
+    document.getElementById("quote").textContent = quote;
+    document.getElementById("finalScore").textContent = score;
+    document.getElementById("finalCombo").textContent = bestCombo;
+    document.getElementById("finalTime").textContent = (totalTime - timeLeft).toFixed(1) + "s";
+}
+
+function restartGame(){
+    document.getElementById("resultScreen").classList.remove("active");
+    document.getElementById("startScreen").classList.add("active");
+}
+</script>
+
+</body>
+</html>
